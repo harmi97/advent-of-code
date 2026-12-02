@@ -1,21 +1,34 @@
+//go:build ignore
+
 package main
 
 import (
 	"fmt"
 	"os"
+	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
 )
 
-func main() {
-	data, err := os.ReadFile("day_01.txt")
+func _read_file() string {
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		panic("cannot locate source file")
+	}
+	data, err := os.ReadFile(filepath.Join(filepath.Dir(file), "day_01.txt"))
 	if err != nil {
 		panic(err)
 	}
+	return string(data)
+}
+
+func main() {
+	data := _read_file()
 
 	counts := make(map[string]int)
-	for s := range strings.SplitSeq(string(data), "\n") {
+	for s := range strings.SplitSeq(data, "\n") {
 		if s == "" {
 			continue
 		}

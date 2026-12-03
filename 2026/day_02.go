@@ -10,12 +10,11 @@ import (
 	"strings"
 )
 
-
-const start_rune = 'r'
+const startRune = 'r'
 const pattern = "roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv"
-const max_loops = 999999  // arbirary maximum loops
+const maxLoops = 999999 // arbirary maximum loops
 
-func _read_file() string {
+func readFile() string {
 	_, file, _, ok := runtime.Caller(0)
 	if !ok {
 		panic("cannot locate source file")
@@ -27,53 +26,53 @@ func _read_file() string {
 	return string(data)
 }
 
-func _run_program(program string) int {
-	program_r := []rune(program)
-	start_i := -1
-	end_i := -1
-	program_i := 0 // current program lookup
-	for i := 0; i < max_loops; i++ {
-		pattern_loops :=  i / len(pattern)
-		r := []rune(pattern)[i - (len(pattern) * pattern_loops)]
+func runProgram(program string) int {
+	programR := []rune(program)
+	startI := -1
+	endI := -1
+	programI := 0 // current program lookup
+	for i := 0; i < maxLoops; i++ {
+		patternLoops := i / len(pattern)
+		r := []rune(pattern)[i-(len(pattern)*patternLoops)]
 		// find starting position
-		if start_i < 0 && r == start_rune {
-			start_i = i
+		if startI < 0 && r == startRune {
+			startI = i
 			continue
 		}
-		if start_i > -1 && r == program_r[program_i] {
-			end_i = i
+		if startI > -1 && r == programR[programI] {
+			endI = i
 
-			program_i++
+			programI++
 		}
 
-		if program_i == len(program) {
+		if programI == len(program) {
 			break
 		}
 	}
-	return end_i-start_i
+	return endI - startI
 }
 
-func _rearange_program(program string) string {
+func rearrangeProgram(program string) string {
 	// Best order = r v b g y o
 	counts := make(map[rune]int)
 	for _, r := range program {
 		counts[r]++
 	}
-	new_program := ""
+	newProgram := ""
 	for _, r := range "rvbgyo" {
-		new_program += strings.Repeat(string(r), counts[r])
+		newProgram += strings.Repeat(string(r), counts[r])
 	}
-	return new_program
+	return newProgram
 }
 
 func main() {
-	program := _read_file()
+	program := readFile()
 	// Part 1
-	result1 := _run_program(program)
+	result1 := runProgram(program)
 	fmt.Printf("Part1: %d\n", result1)
 	// Part 2
-	program2 := _rearange_program(program)
-	result2 := _run_program(program2)
+	program2 := rearrangeProgram(program)
+	result2 := runProgram(program2)
 	fmt.Printf("Part2: %d\n", result2)
 
 }

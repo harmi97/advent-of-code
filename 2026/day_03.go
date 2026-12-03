@@ -14,20 +14,20 @@ const tree = "#"
 
 // Basic helper functions
 
-func _read_file() string {
+func readFile() string {
 	_, file, _, ok := runtime.Caller(0)
 	if !ok {
 		panic("cannot locate source file")
 	}
-	input_file := strings.TrimSuffix(file, filepath.Ext(file)) + ".txt"
-	data, err := os.ReadFile(input_file)
+	inputFile := strings.TrimSuffix(file, filepath.Ext(file)) + ".txt"
+	data, err := os.ReadFile(inputFile)
 	if err != nil {
 		panic(err)
 	}
 	return string(data)
 }
 
-func _make_matrix(data string) (matrix [][]string) {
+func makeMatrix(data string) (matrix [][]string) {
 	for row := range strings.SplitSeq(data, "\n") {
 		if row == "" {
 			continue
@@ -40,79 +40,79 @@ func _make_matrix(data string) (matrix [][]string) {
 
 // Solution
 
-func _trees_in_row(matrix [][]string, row_i int, col_i int) (col_tree_i []int) {
-	max_col_len := len(matrix[row_i]) - 1
-	if col_i == max_col_len {
+func treesInRow(matrix [][]string, rowI int, colI int) (colTreeI []int) {
+	maxColLen := len(matrix[rowI]) - 1
+	if colI == maxColLen {
 		return
 	}
-	for i := col_i + 1; i <= max_col_len; i++ {
-		if matrix[row_i][i] == tree {
-			col_tree_i = append(col_tree_i, i)
+	for i := colI + 1; i <= maxColLen; i++ {
+		if matrix[rowI][i] == tree {
+			colTreeI = append(colTreeI, i)
 		}
 	}
 	return
 }
 
-func _check_horizontal(matrix [][]string, row_i int, col_i int) (squares int) {
-	col_tree_i := _trees_in_row(matrix, row_i, col_i)
-	if len(col_tree_i) == 0 { // no trees in row
+func checkHorizontal(matrix [][]string, rowI int, colI int) (squares int) {
+	colTreeI := treesInRow(matrix, rowI, colI)
+	if len(colTreeI) == 0 { // no trees in row
 		return
 	}
 
-	for _, new_col_i := range col_tree_i {
-		width := new_col_i - col_i
-		new_row_i := row_i + width
-		new_col_i := col_i + width
-		if new_row_i >= len(matrix) || new_col_i >= len(matrix[row_i]) { // out of bounds check
+	for _, newColI := range colTreeI {
+		width := newColI - colI
+		newRowI := rowI + width
+		newColI := colI + width
+		if newRowI >= len(matrix) || newColI >= len(matrix[rowI]) { // out of bounds check
 			continue
 		}
-		if matrix[new_row_i][col_i] == tree && matrix[new_row_i][new_col_i] == tree {
+		if matrix[newRowI][colI] == tree && matrix[newRowI][newColI] == tree {
 			squares++
 			continue
 		}
 	}
 	return
 }
-func _trees_in_diag(matrix [][]string, row_i int, col_i int) (tree_i [][2]int) {
-	max_col_len := len(matrix[row_i]) - 1
-	max_row_len := len(matrix) - 1
-	if col_i == max_col_len || row_i == max_row_len {
+func treesInDiag(matrix [][]string, rowI int, colI int) (treeI [][2]int) {
+	maxColLen := len(matrix[rowI]) - 1
+	maxRowLen := len(matrix) - 1
+	if colI == maxColLen || rowI == maxRowLen {
 		return
 	}
 
-	for y := col_i + 1; y <= max_col_len; y++ {
-		for x := row_i + 1; x <= max_row_len; x++ {
+	for y := colI + 1; y <= maxColLen; y++ {
+		for x := rowI + 1; x <= maxRowLen; x++ {
 			if matrix[x][y] == tree {
-				tree_i = append(tree_i, [2]int{x, y})
+				treeI = append(treeI, [2]int{x, y})
 			}
 		}
 	}
 	return
 }
 
-func _check_diagonal(matrix [][]string, row_i int, col_i int) (squares int) {
-	tree_i := _trees_in_diag(matrix, row_i, col_i)
-	if len(tree_i) == 0 { // no trees
+func checkDiagonal(matrix [][]string, rowI int, colI int) (squares int) {
+	treeI := treesInDiag(matrix, rowI, colI)
+	if len(treeI) == 0 { // no trees
 		return
 	}
 
-	for _, new_i := range tree_i {
-		delta_row := new_i[0] - row_i
-		delta_col := new_i[1] - col_i
+	for _, newI := range treeI {
+		deltaRow := newI[0] - rowI
+		deltaCol := newI[1] - colI
 
-		corner_row := row_i + delta_col
-		corner_col := col_i - delta_row
-		new_row_i := new_i[0] + delta_col
-		new_col_i := new_i[1] - delta_row
+		cornerRow := rowI + deltaCol
+		cornerCol := colI - deltaRow
+		newRowI := newI[0] + deltaCol
+		newColI := newI[1] - deltaRow
 		// Out of bounds check
-		if corner_row < 0 || corner_row >= len(matrix) ||
-			corner_col < 0 || corner_col >= len(matrix[corner_row]) ||
-			new_row_i < 0 || new_row_i >= len(matrix) ||
-			new_col_i < 0 || new_col_i >= len(matrix[new_row_i]) {
+		if cornerRow < 0 || cornerRow >= len(matrix) ||
+			cornerCol < 0 || cornerCol >= len(matrix[cornerRow]) ||
+			newRowI < 0 || newRowI >= len(matrix) ||
+			newColI < 0 || newColI >= len(matrix[newRowI]) {
 			continue
 		}
 		// Check 2 remaining corners
-		if matrix[corner_row][corner_col] == tree && matrix[new_row_i][new_col_i] == tree {
+		if matrix[cornerRow][cornerCol] == tree && matrix[newRowI][newColI] == tree {
 			squares++
 			continue
 		}
@@ -120,14 +120,14 @@ func _check_diagonal(matrix [][]string, row_i int, col_i int) (squares int) {
 	return
 }
 
-func _count_squares(matrix [][]string, part2 bool) (squares int) {
+func countSquares(matrix [][]string, part2 bool) (squares int) {
 
-	for row_i, row := range matrix {
-		for col_i, col := range row {
+	for rowI, row := range matrix {
+		for colI, col := range row {
 			if col == tree {
-				squares += _check_horizontal(matrix, row_i, col_i)
+				squares += checkHorizontal(matrix, rowI, colI)
 				if part2 {
-					squares += _check_diagonal(matrix, row_i, col_i)
+					squares += checkDiagonal(matrix, rowI, colI)
 				}
 			}
 		}
@@ -136,13 +136,13 @@ func _count_squares(matrix [][]string, part2 bool) (squares int) {
 }
 
 func main() {
-	data := _read_file()
-	matrix := _make_matrix(data)
+	data := readFile()
+	matrix := makeMatrix(data)
 	// Part 1
-	result1 := _count_squares(matrix, false)
+	result1 := countSquares(matrix, false)
 	fmt.Printf("Part1: %d\n", result1)
 	// Part 2
-	result2 := _count_squares(matrix, true)
+	result2 := countSquares(matrix, true)
 	fmt.Printf("Part2: %d\n", result2)
 
 }

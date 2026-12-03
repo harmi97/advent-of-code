@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-func _read_file() string {
+func readFile() string {
 	_, file, _, ok := runtime.Caller(0)
 	if !ok {
 		panic("cannot locate source file")
@@ -25,7 +25,7 @@ func _read_file() string {
 }
 
 func main() {
-	data := _read_file()
+	data := readFile()
 
 	counts := make(map[string]int)
 	for s := range strings.SplitSeq(data, "\n") {

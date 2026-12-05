@@ -30,28 +30,6 @@ func readFile() string {
 
 // Solution
 
-func stringPartsN(s string, size int) []string {
-	var parts []string
-	if size < 0 {
-		panic("size must be positive int")
-	}
-	for i := 0; i < len(s); i += size {
-		iEnd := min(i+size, len(s))
-		parts = append(parts, s[i:iEnd])
-	}
-	return parts
-}
-
-func countUnique(val string) (unique int) {
-	seen := ""
-	for _, s := range val {
-		if !strings.Contains(seen, string(s)) {
-			seen += string(s)
-			unique++
-		}
-	}
-	return
-}
 
 func countInstructions(s string) int {
 	for minInstructions := 1; minInstructions < len(s); minInstructions++ {
@@ -93,5 +71,6 @@ func main() {
 	result1 := checkBarcodes(data)
 	fmt.Printf("Part1: %d\n", result1)
 	// Part 2
-
+	result2 := countInstructions(strings.ReplaceAll(data, "\n", ""))
+	fmt.Printf("Part2: %d\n", result2)
 }
